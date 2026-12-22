@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Miko Shop — Kassa (Admin)</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #102a43;
+        --muted: #627d98;
+        --accent: #0f766e;
+        --accent-hover: #0d625b;
+        --danger: #dc2626;
+        --border: #d9e2ec;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
+      .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 60px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px;
+        box-shadow: 0 4px 16px rgba(16, 42, 67, 0.04);
+      }
+      .btn {
+        border: none;
+        border-radius: 10px;
+        padding: 9px 14px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: opacity 0.15s ease, background 0.15s ease;
+      }
+      .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-ghost { background: #eef2f6; color: var(--text); }
+      .btn-danger { background: #fee2e2; color: var(--danger); }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+        align-items: center;
+      }
+      .toolbar input, .toolbar select {
+        padding: 9px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.92rem;
+        background: #fff;
+      }
+      .toolbar input { flex: 1; min-width: 200px; }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .product-card {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .thumb {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: #e6f4f1;
+        color: var(--accent);
+      }
+      .badge-off { background: #fee2e2; color: var(--danger); }
+      .muted { color: var(--muted); font-size: 0.85rem; }
+      .card-actions { display: flex; gap: 8px; margin-top: auto; }
+      .card-actions .btn { flex: 1; }
+      .hidden { display: none !important; }
+      .auth-box {
+        max-width: 420px;
+        margin: 80px auto;
+        text-align: center;
+      }
+      .status-bar {
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: #e6f4f1;
+        color: #0f766e;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .status-bar.error { background: #fee2e2; color: var(--danger); }
+
+      /* Modal */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 42, 67, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 50;
+      }
+      .modal {
+        width: min(520px, 100%);
+        max-height: 92vh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .modal h2 { margin-top: 0; }
+      .form-group { margin-bottom: 12px; }
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+      }
+      .form-group input[type="text"],
+      .form-group input[type="number"],
+      .form-group input[type="url"],
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.92rem;
+      }
+      .inline-row { display: flex; gap: 10px; }
+      .inline-row > * { flex: 1; }
+      .preview-img {
+        width: 100%;
+        max-height: 140px;
+        object-fit: contain;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+        margin-top: 6px;
+      }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Miko Shop — Kassa</h1>
+      <div class="header-right">
+        <span id="user-email" class="muted"></span>
+        <button id="import-btn" class="btn btn-ghost hidden" type="button">products.json-dan köçür</button>
+        <button id="add-product-btn" class="btn btn-primary hidden" type="button">+ Yeni məhsul</button>
+        <button id="logout-btn" class="btn btn-ghost hidden" type="button">Çıxış</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Auth Gate -->
+      <div id="auth-view" class="card auth-box">
+        <h2>Admin girişi</h2>
+        <p class="muted">Məhsulları idarə etmək üçün yalnız <strong>mikoshopofficial@gmail.com</strong> hesabı ilə daxil olun.</p>
+        <button id="login-btn" class="btn btn-primary" type="button">Google ilə daxil ol</button>
+        <p id="auth-error" class="muted" style="color: #dc2626; margin-top: 12px;"></p>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div id="app-view" class="hidden">
+        <div id="status-bar" class="status-bar hidden"></div>
+
+        <div class="toolbar">
+          <input id="search-input" type="search" placeholder="Məhsul axtar..." />
+          <select id="category-filter">
+            <option value="">Bütün kateqoriyalar</option>
+          </select>
+          <span id="count-label" class="muted"></span>
+        </div>
+
+        <div id="products-grid" class="grid"></div>
+      </div>
+    </main>
+
+    <!-- Add / Edit Modal -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div class="modal">
+        <h2 id="modal-title">Məhsulu redaktə et</h2>
+        <form id="product-form">
+          <input type="hidden" id="prod-doc-id" />
+
+          <div class="form-group">
+            <label for="prod-name">Məhsulun adı</label>
+            <input id="prod-name" type="text" required />
+          </div>
+
+          <div class="inline-row">
+            <div class="form-group">
+              <label for="prod-price">Qiymət (₼)</label>
+              <input id="prod-price" type="number" step="0.01" min="0" placeholder="Məs: 5.50" />
+            </div>
+            <div class="form-group">
+              <label for="prod-available">Status</label>
+              <select id="prod-available">
+                <option value="true">Mövcuddur</option>
+                <option value="false">Mövcud deyil</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-category">Kateqoriya</label>
+            <select id="prod-category"></select>
+          </div>
+
+          <div id="new-category-wrap" class="form-group hidden">
+            <label for="prod-new-category">Yeni kateqoriyanın adı</label>
+            <input id="prod-new-category" type="text" placeholder="Məs: Avto Qulluq" />
+          </div>
+
+          <div class="form-group">
+            <label for="prod-description">Təsvir</label>
+            <textarea id="prod-description" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-image">Şəkil URL</label>
+            <input id="prod-image" type="text" placeholder="https://mikoshop.org/images/... və ya xarici link" />
+            <img id="prod-image-preview" class="preview-img hidden" alt="Şəkil önizləməsi" />
+          </div>
+
+          <div class="modal-actions">
+            <button id="cancel-modal-btn" class="btn btn-ghost" type="button">Ləğv et</button>
+            <button id="save-product-btn" class="btn btn-primary" type="submit">Yadda saxla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      import {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signOut,
+        onAuthStateChanged,
+      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        doc,
+        setDoc,
+        addDoc,
+        updateDoc,
+        deleteDoc,
+        onSnapshot,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+      const ADMIN_EMAIL = "mikoshopofficial@gmail.com";
+      const STORE_BASE_URL = "https://mikoshop.org/";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyCqBQbm2BOUtq7B4leP7t_chX36xI8yIKU",
+        authDomain: "miko-shop-c7be8.firebaseapp.com",
+        projectId: "miko-shop-c7be8",
+        storageBucket: "miko-shop-c7be8.firebasestorage.app",
+        messagingSenderId: "635128140334",
+        appId: "1:635128140334:web:c408b6b722eb3bf72205bf",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+
+      let products = [];
+      let categories = [];
+      let unsubProducts = null;
+
+      const el = {
+        authView: document.getElementById("auth-view"),
+        appView: document.getElementById("app-view"),
+        loginBtn: document.getElementById("login-btn"),
+        logoutBtn: document.getElementById("logout-btn"),
+        authError: document.getElementById("auth-error"),
+        userEmail: document.getElementById("user-email"),
+        importBtn: document.getElementById("import-btn"),
+        addBtn: document.getElementById("add-product-btn"),
+        statusBar: document.getElementById("status-bar"),
+        search: document.getElementById("search-input"),
+        catFilter: document.getElementById("category-filter"),
+        countLabel: document.getElementById("count-label"),
+        grid: document.getElementById("products-grid"),
+        backdrop: document.getElementById("modal-backdrop"),
+        modalTitle: document.getElementById("modal-title"),
+        form: document.getElementById("product-form"),
+        docId: document.getElementById("prod-doc-id"),
+        name: document.getElementById("prod-name"),
+        price: document.getElementById("prod-price"),
+        available: document.getElementById("prod-available"),
+        category: document.getElementById("prod-category"),
+        newCatWrap: document.getElementById("new-category-wrap"),
+        newCat: document.getElementById("prod-new-category"),
+        desc: document.getElementById("prod-description"),
+        image: document.getElementById("prod-image"),
+        preview: document.getElementById("prod-image-preview"),
+        cancelBtn: document.getElementById("cancel-modal-btn"),
+        saveBtn: document.getElementById("save-product-btn"),
+      };
+
+      function showStatus(msg, isError = false) {
+        el.statusBar.textContent = msg;
+        el.statusBar.classList.toggle("error", isError);
+        el.statusBar.classList.remove("hidden");
+        clearTimeout(showStatus._t);
+        showStatus._t = setTimeout(() => el.statusBar.classList.add("hidden"), 4500);
+      }
+
+      function normalizeImageUrl(url) {
+        const clean = (url || "").trim();
+        if (!clean) return "";
+        if (/^https?:\/\//i.test(clean)) return clean;
+        return STORE_BASE_URL + clean.replace(/^\/+/, "");
+      }
+
+      function refreshCategoriesUI() {
+        categories = [...new Set(products.map((p) => p.category).filter(Boolean))].sort();
+        const prevFilter = el.catFilter.value;
+        el.catFilter.innerHTML = `<option value="">Bütün kateqoriyalar</option>`;
+        for (const cat of categories) {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          el.catFilter.appendChild(opt);
+        }
+        el.catFilter.value = prevFilter;
+      }
+
+      function populateCategorySelect(selected = "") {
+        el.category.innerHTML = "";
+        for (const cat of categories) {
+          const opt = document.createElement("option");
+          opt.value = cat;
+          opt.textContent = cat;
+          el.category.appendChild(opt);
+        }
+        const newOpt = document.createElement("option");
+        newOpt.value = "__NEW__";
+        newOpt.textContent = "+ Yeni kateqoriya yarat...";
+        el.category.appendChild(newOpt);
+
+        if (selected && categories.includes(selected)) {
+          el.category.value = selected;
+          el.newCatWrap.classList.add("hidden");
+        } else if (categories.length) {
+          el.category.value = categories[0];
+          el.newCatWrap.classList.add("hidden");
+        } else {
+          el.category.value = "__NEW__";
+          el.newCatWrap.classList.remove("hidden");
+        }
+      }
+
+      function renderProducts() {
+        const q = el.search.value.trim().toLowerCase();
+        const cat = el.catFilter.value;
+        const filtered = products.filter((p) => {
+          const okCat = !cat || p.category === cat;
+          const okText =
+            !q ||
+            (p.name || "").toLowerCase().includes(q) ||
+            (p.description || "").toLowerCase().includes(q);
+          return okCat && okText;
+        });
+
+        el.countLabel.textContent = `${filtered.length} / ${products.length} məhsul`;
+        el.grid.innerHTML = "";
+
+        for (const p of filtered) {
+          const card = document.createElement("div");
+          card.className = "card product-card";
+
+          const img = document.createElement("img");
+          img.className = "thumb";
+          img.src = normalizeImageUrl(p.image);
+          img.alt = p.name || "";
+          img.loading = "lazy";
+
+          const top = document.createElement("div");
+          top.innerHTML = `
+            <span class="badge">${p.category || "Digər"}</span>
+            <span class="badge ${p.available === false ? "badge-off" : ""}">${p.available === false ? "Yoxdur" : "Mövcud"}</span>
+          `;
+
+          const title = document.createElement("strong");
+          title.textContent = p.name || "";
+
+          const price = document.createElement("div");
+          price.className = "muted";
+          price.textContent =
+            p.price != null ? `₼${Number(p.price).toFixed(2).replace(".", ",")}` : "Qiymət yoxdur";
+
+          const actions = document.createElement("div");
+          actions.className = "card-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn btn-primary";
+          editBtn.textContent = "Redaktə et";
+          editBtn.addEventListener("click", () => openModal(p));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "Sil";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm(`"${p.name}" məhsulunu silmək istədiyinizə əminsiniz?`)) return;
+            try {
+              await deleteDoc(doc(db, "products", p._docId));
+              showStatus("Məhsul silindi.");
+            } catch (err) {
+              showStatus("Xəta: " + err.message, true);
+            }
+          });
+
+          actions.append(editBtn, delBtn);
+          card.append(img, top, title, price, actions);
+          el.grid.appendChild(card);
+        }
+      }
+
+      function openModal(product = null) {
+        el.form.reset();
+        if (product) {
+          el.modalTitle.textContent = "Məhsulu redaktə et";
+          el.docId.value = product._docId;
+          el.name.value = product.name || "";
+          el.price.value = product.price != null ? product.price : "";
+          el.available.value = String(product.available !== false);
+          el.desc.value = product.description || "";
+          el.image.value = normalizeImageUrl(product.image);
+          populateCategorySelect(product.category || "");
+        } else {
+          el.modalTitle.textContent = "Yeni məhsul əlavə et";
+          el.docId.value = "";
+          el.available.value = "true";
+          populateCategorySelect("");
+        }
+        updatePreview();
+        el.backdrop.classList.remove("hidden");
+      }
+
+      function updatePreview() {
+        const url = normalizeImageUrl(el.image.value);
+        if (url) {
+          el.preview.src = url;
+          el.preview.classList.remove("hidden");
+        } else {
+          el.preview.classList.add("hidden");
+        }
+      }
+
+      el.category.addEventListener("change", () => {
+        el.newCatWrap.classList.toggle("hidden", el.category.value !== "__NEW__");
+      });
+      el.image.addEventListener("input", updatePreview);
+      el.cancelBtn.addEventListener("click", () => el.backdrop.classList.add("hidden"));
+      el.addBtn.addEventListener("click", () => openModal(null));
+      el.search.addEventListener("input", renderProducts);
+      el.catFilter.addEventListener("change", renderProducts);
+
+      el.form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const category =
+          el.category.value === "__NEW__" ? el.newCat.value.trim() : el.category.value;
+        if (!category) {
+          showStatus("Zəhmət olmasa kateqoriya adını daxil edin.", true);
+          return;
+        }
+        const priceNum = el.price.value === "" ? null : Number(el.price.value);
+        const payload = {
+          name: el.name.value.trim(),
+          price: priceNum,
+          priceText: priceNum != null ? `₼${priceNum.toFixed(2).replace(".", ",")}` : "",
+          available: el.available.value === "true",
+          category,
+          description: el.desc.value.trim(),
+          image: normalizeImageUrl(el.image.value),
+          updatedAt: serverTimestamp(),
+        };
+
+        el.saveBtn.disabled = true;
+        try {
+          if (el.docId.value) {
+            await updateDoc(doc(db, "products", el.docId.value), payload);
+            showStatus("Məhsul yeniləndi!");
+          } else {
+            const nextId =
+              products.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0) + 1;
+            await addDoc(collection(db, "products"), {
+              ...payload,
+              id: nextId,
+              createdAt: serverTimestamp(),
+            });
+            showStatus("Yeni məhsul əlavə edildi!");
+          }
+          el.backdrop.classList.add("hidden");
+        } catch (err) {
+          showStatus("Xəta: " + err.message, true);
+        } finally {
+          el.saveBtn.disabled = false;
+        }
+      });
+
+      // One-click importer from mikoshop.org/products.json
+      el.importBtn.addEventListener("click", async () => {
+        if (!confirm("mikoshop.org/products.json faylındakı bütün məhsullar Firestore-a köçürülsün?")) return;
+        el.importBtn.disabled = true;
+        showStatus("Məhsullar köçürülür...");
+        try {
+          const res = await fetch(`${STORE_BASE_URL}products.json?t=${Date.now()}`);
+          const list = await res.json();
+          let count = 0;
+          for (const p of list) {
+            const docKey = String(p.id);
+            await setDoc(
+              doc(db, "products", docKey),
+              {
+                id: Number(p.id),
+                name: p.name || "",
+                price: p.price != null ? Number(p.price) : null,
+                priceText: p.priceText || (p.price != null ? `₼${Number(p.price)}` : ""),
+                available: p.available !== false,
+                category: p.category || "",
+                description: p.description || "",
+                image: normalizeImageUrl(p.image),
+                updatedAt: serverTimestamp(),
+              },
+              { merge: true }
+            );
+            count++;
+          }
+          showStatus(`${count} məhsul uğurla köçürüldü!`);
+        } catch (err) {
+          showStatus("Köçürmə xətası: " + err.message, true);
+        } finally {
+          el.importBtn.disabled = false;
+        }
+      });
+
+      el.loginBtn.addEventListener("click", () => signInWithPopup(auth, provider));
+      el.logoutBtn.addEventListener("click", () => signOut(auth));
+
+      onAuthStateChanged(auth, (user) => {
+        if (unsubProducts) { unsubProducts(); unsubProducts = null; }
+        if (!user) {
+          el.authView.classList.remove("hidden");
+          el.appView.classList.add("hidden");
+          el.importBtn.classList.add("hidden");
+          el.addBtn.classList.add("hidden");
+          el.logoutBtn.classList.add("hidden");
+          el.userEmail.textContent = "";
+          el.authError.textContent = "";
+          return;
+        }
+        if ((user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+          el.authError.textContent = "Bu hesabın admin icazəsi yoxdur.";
+          signOut(auth);
+          return;
+        }
+        el.authView.classList.add("hidden");
+        el.appView.classList.remove("hidden");
+        el.importBtn.classList.remove("hidden");
+        el.addBtn.classList.remove("hidden");
+        el.logoutBtn.classList.remove("hidden");
+        el.userEmail.textContent = user.email;
+
+        unsubProducts = onSnapshot(collection(db, "products"), (snap) => {
+          products = snap.docs.map((d) => ({ _docId: d.id, ...d.data() }));
+          products.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+          refreshCategoriesUI();
+          renderProducts();
+        });
+      });
+    </script>
+  </body>
+</html>
