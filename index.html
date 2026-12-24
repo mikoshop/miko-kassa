@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Miko Shop — Kataloq Redaktoru</title>
+    <title>Miko Shop — Məhsul İdarəetməsi</title>
     <style>
       :root {
         --bg: #f4f7fb;
@@ -13,7 +13,6 @@
         --accent: #0f766e;
         --accent-hover: #0d625b;
         --danger: #dc2626;
-        --warn: #b45309;
         --border: #d9e2ec;
         --radius: 14px;
       }
@@ -40,7 +39,7 @@
       }
       header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
       .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-      .container { max-width: 1200px; margin: 20px auto; padding: 0 16px 60px; display: grid; gap: 14px; }
+      .container { max-width: 1180px; margin: 20px auto; padding: 0 16px 60px; display: grid; gap: 14px; }
       .card {
         background: var(--card);
         border: 1px solid var(--border);
@@ -65,7 +64,6 @@
       .btn-primary { background: var(--accent); color: #fff; }
       .btn-primary:hover { background: var(--accent-hover); }
       .btn-ghost { background: #eef2f6; color: var(--text); }
-      .btn-warn { background: #fef3c7; color: var(--warn); }
       .btn-danger { background: #fee2e2; color: var(--danger); }
       .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
       .toolbar input, .toolbar select {
@@ -75,23 +73,7 @@
         font-size: 0.92rem;
         background: #fff;
       }
-      .toolbar input { flex: 1; min-width: 200px; }
-      .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-      .pill.active { background: var(--accent); color: #fff; }
-      .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
-      .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-      .kpi-val { font-size: 1.25rem; font-weight: 800; }
-      .badge {
-        display: inline-block;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        background: #e6f4f1;
-        color: var(--accent);
-      }
-      .badge-off { background: #fee2e2; color: var(--danger); }
-      .badge-warn { background: #fef3c7; color: var(--warn); }
+      .toolbar input { flex: 1; min-width: 220px; }
       .muted { color: var(--muted); font-size: 0.85rem; }
       .hidden { display: none !important; }
       .auth-box { max-width: 420px; margin: 70px auto; text-align: center; }
@@ -107,21 +89,21 @@
       table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
       th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
       .thumb {
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         object-fit: cover;
         border-radius: 8px;
         border: 1px solid var(--border);
         background: #eef2f6;
       }
       .thumb-empty {
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         border-radius: 8px;
         border: 1px dashed var(--border);
         display: grid;
         place-items: center;
-        font-size: 0.7rem;
+        font-size: 0.72rem;
         color: var(--muted);
       }
       .modal-backdrop {
@@ -135,7 +117,7 @@
         z-index: 50;
       }
       .modal {
-        width: min(580px, 100%);
+        width: min(560px, 100%);
         max-height: 92vh;
         overflow-y: auto;
         background: #fff;
@@ -145,7 +127,7 @@
         gap: 10px;
       }
       .form-group label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
-      .form-group input, .form-group select, .form-group textarea {
+      .form-group input, .form-group textarea {
         width: 100%;
         padding: 9px 11px;
         border: 1px solid var(--border);
@@ -154,39 +136,25 @@
         font-family: inherit;
       }
       .inline-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-      .toggle-row {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 12px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--bg);
-      }
-      .toggle-row input { width: auto; }
       .preview-box { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
       .preview-box img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
     </style>
   </head>
   <body>
     <header>
-      <h1>Miko Shop — Kataloq Redaktoru</h1>
+      <h1>Miko Shop — Məhsul İdarəetməsi</h1>
       <div class="header-right">
-        <a class="btn btn-ghost btn-sm" href="https://mikoshop.org" target="_blank" rel="noopener">Vitrini aç</a>
-        <a class="btn btn-ghost btn-sm" href="https://pos.mikoshop.org" target="_blank" rel="noopener">POS</a>
+        <a class="btn btn-ghost btn-sm" href="https://mikoshop.org" target="_blank" rel="noopener">mikoshop.org</a>
         <span id="user-email" class="muted"></span>
-        <input id="catalog-file-input" type="file" accept=".json,.csv" class="hidden" />
-        <button id="import-catalog-btn" class="btn btn-ghost hidden" type="button">Gizli idxal (JSON/CSV)</button>
-        <button id="hide-photoless-btn" class="btn btn-warn hidden" type="button">Şəkilsizləri gizlət</button>
-        <button id="add-product-btn" class="btn btn-primary hidden" type="button">+ Yeni məhsul</button>
+        <button id="add-product-btn" class="btn btn-primary hidden" type="button">+ Əlavə et</button>
         <button id="logout-btn" class="btn btn-ghost hidden" type="button">Çıxış</button>
       </div>
     </header>
 
     <main class="container">
       <div id="auth-view" class="card auth-box">
-        <h2>Kataloq Redaktoru Girişi</h2>
-        <p class="muted">Məhsulları idarə etmək üçün <strong>mikoshopofficial@gmail.com</strong> ilə daxil olun.</p>
+        <h2>Giriş</h2>
+        <p class="muted">Məhsulları əlavə etmək, düzəltmək və silmək üçün <strong>mikoshopofficial@gmail.com</strong> ilə daxil olun.</p>
         <button id="login-btn" class="btn btn-primary" type="button">Google ilə daxil ol</button>
         <p id="auth-error" class="muted" style="color: #dc2626; margin-top: 12px;"></p>
       </div>
@@ -195,23 +163,13 @@
         <div id="status-bar" class="status-bar hidden"></div>
 
         <section class="card">
-          <div class="kpi-grid">
-            <div class="kpi"><div class="muted">Ümumi məhsul</div><div id="kpi-total" class="kpi-val">0</div></div>
-            <div class="kpi"><div class="muted">Vitrin aktiv</div><div id="kpi-visible" class="kpi-val" style="color:var(--accent);">0</div></div>
-            <div class="kpi"><div class="muted">Gizli / POS-only</div><div id="kpi-hidden" class="kpi-val">0</div></div>
-            <div class="kpi"><div class="muted">Şəkilsiz</div><div id="kpi-no-img" class="kpi-val" style="color:var(--warn);">0</div></div>
-          </div>
-
           <div class="toolbar">
-            <input id="search-input" type="search" placeholder="Ad, təsvir, barkod, SKU və ya ID ilə axtar..." />
+            <input id="search-input" type="search" placeholder="Ad, təsvir, kateqoriya və ya ID ilə axtar..." />
             <select id="category-filter"><option value="">Bütün kateqoriyalar</option></select>
-            <div class="filter-pills">
-              <button class="btn btn-ghost btn-sm pill active" data-filter="all" type="button">Hamısı</button>
-              <button class="btn btn-ghost btn-sm pill" data-filter="visible" type="button">Aktiv (Vitrin)</button>
-              <button class="btn btn-ghost btn-sm pill" data-filter="hidden" type="button">Gizli</button>
-              <button class="btn btn-ghost btn-sm pill" data-filter="no-image" type="button">Şəkilsiz</button>
-              <button class="btn btn-ghost btn-sm pill" data-filter="pos-sync" type="button">POS Sync</button>
-            </div>
+            <label class="muted" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+              <input id="photos-only" type="checkbox" checked />
+              Yalnız şəkilli məhsullar (mikoshop.org)
+            </label>
           </div>
 
           <div id="count-label" class="muted" style="margin-bottom:8px;"></div>
@@ -220,12 +178,10 @@
               <thead>
                 <tr>
                   <th>Şəkil</th>
-                  <th>Məhsul</th>
+                  <th>Ad</th>
                   <th>Kateqoriya</th>
-                  <th>Satış</th>
-                  <th>Alış</th>
+                  <th>Qiymət</th>
                   <th>Qalıq</th>
-                  <th>Vitrin</th>
                   <th></th>
                 </tr>
               </thead>
@@ -236,47 +192,33 @@
       </div>
     </main>
 
-    <!-- Edit / Create Modal -->
+    <!-- Add / Edit Modal -->
     <div id="modal-backdrop" class="modal-backdrop hidden">
       <div class="modal">
-        <h2 id="modal-title" style="margin:0;">Məhsulu redaktə et</h2>
+        <h2 id="modal-title" style="margin:0;">Məhsul</h2>
         <form id="product-form" style="display:grid; gap:10px;">
           <input type="hidden" id="prod-doc-id" />
           <div class="form-group">
-            <label for="prod-name">Məhsulun adı</label>
+            <label for="prod-name">Ad</label>
             <input id="prod-name" type="text" required />
           </div>
           <div class="form-group">
-            <label for="prod-description">Təsvir (həcm / qeyd)</label>
+            <label for="prod-description">Təsvir</label>
             <textarea id="prod-description" rows="2" placeholder="Məsələn: 380 ml"></textarea>
           </div>
           <div class="inline-row">
             <div class="form-group">
-              <label for="prod-barcode">Barkod</label>
-              <input id="prod-barcode" type="text" />
-            </div>
-            <div class="form-group">
-              <label for="prod-sku">SKU</label>
-              <input id="prod-sku" type="text" />
-            </div>
-          </div>
-          <div class="inline-row">
-            <div class="form-group">
-              <label for="prod-cost">Alış (₼)</label>
-              <input id="prod-cost" type="number" step="0.01" min="0" />
-            </div>
-            <div class="form-group">
-              <label for="prod-price">Satış (₼)</label>
-              <input id="prod-price" type="number" step="0.01" min="0" />
+              <label for="prod-price">Qiymət (₼)</label>
+              <input id="prod-price" type="number" step="0.01" min="0" required />
             </div>
             <div class="form-group">
               <label for="prod-stock">Qalıq (ədəd)</label>
-              <input id="prod-stock" type="number" step="1" min="0" />
+              <input id="prod-stock" type="number" step="1" min="0" value="1" />
             </div>
-          </div>
-          <div class="form-group">
-            <label for="prod-category">Kateqoriya</label>
-            <input id="prod-category" type="text" />
+            <div class="form-group">
+              <label for="prod-category">Kateqoriya</label>
+              <input id="prod-category" type="text" />
+            </div>
           </div>
           <div class="form-group">
             <label for="prod-image">Şəkil URL (və ya images/1.jpg)</label>
@@ -286,10 +228,6 @@
               <span id="prod-image-hint" class="muted">Şəkil URL daxil edildikdə görünəcək.</span>
             </div>
           </div>
-          <label class="toggle-row">
-            <input id="prod-show-storefront" type="checkbox" />
-            <span><strong>mikoshop.org-da göstər</strong> (şəkilsiz məhsullar avtomatik gizlədilir)</span>
-          </label>
           <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
             <button id="cancel-modal-btn" class="btn btn-ghost" type="button">Ləğv et</button>
             <button id="save-product-btn" class="btn btn-primary" type="submit">Yadda saxla</button>
@@ -312,9 +250,8 @@
         collection,
         doc,
         setDoc,
-        addDoc,
         updateDoc,
-        writeBatch,
+        deleteDoc,
         onSnapshot,
         serverTimestamp,
       } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -337,7 +274,6 @@
       provider.setCustomParameters({ prompt: "select_account" });
 
       let products = [];
-      let activeFilter = "all";
       let unsubProducts = null;
 
       const el = {
@@ -347,13 +283,11 @@
         logoutBtn: document.getElementById("logout-btn"),
         authError: document.getElementById("auth-error"),
         userEmail: document.getElementById("user-email"),
-        importFile: document.getElementById("catalog-file-input"),
-        importBtn: document.getElementById("import-catalog-btn"),
-        hidePhotolessBtn: document.getElementById("hide-photoless-btn"),
         addBtn: document.getElementById("add-product-btn"),
         statusBar: document.getElementById("status-bar"),
         search: document.getElementById("search-input"),
         catFilter: document.getElementById("category-filter"),
+        photosOnly: document.getElementById("photos-only"),
         countLabel: document.getElementById("count-label"),
         tbody: document.getElementById("catalog-tbody"),
         backdrop: document.getElementById("modal-backdrop"),
@@ -362,24 +296,19 @@
         docId: document.getElementById("prod-doc-id"),
         name: document.getElementById("prod-name"),
         description: document.getElementById("prod-description"),
-        barcode: document.getElementById("prod-barcode"),
-        sku: document.getElementById("prod-sku"),
-        cost: document.getElementById("prod-cost"),
         price: document.getElementById("prod-price"),
         stock: document.getElementById("prod-stock"),
         category: document.getElementById("prod-category"),
         image: document.getElementById("prod-image"),
         imagePreview: document.getElementById("prod-image-preview"),
         imageHint: document.getElementById("prod-image-hint"),
-        showStorefront: document.getElementById("prod-show-storefront"),
         cancelBtn: document.getElementById("cancel-modal-btn"),
       };
 
       const fmt = (n) => `₼${Number(n || 0).toFixed(2).replace(".", ",")}`;
       const num = (v) => {
-        const s = String(v ?? "").replace(/\s+/g, "").replace(",", ".");
-        const m = s.match(/-?\d+(?:\.\d+)?/);
-        return m ? Number(m[0]) : 0;
+        const n = Number(String(v ?? "").replace(",", "."));
+        return Number.isFinite(n) ? n : 0;
       };
 
       function showStatus(msg, isError = false) {
@@ -394,101 +323,64 @@
         return /^https?:\/\//i.test(clean) ? clean : STORE_BASE_URL + clean.replace(/^\/+/, "");
       }
 
-      function isVisibleOnStorefront(p) {
-        if (p.showOnStorefront === false) return false;
-        if (p.source === "pos_sync" || p.source === "pos_scan") return false;
+      function hasPhoto(p) {
         return Boolean(normalizeImage(p.image || p.imageUrl));
       }
 
       function refreshCategories() {
-        const cats = [...new Set(products.map((p) => p.category).filter(Boolean))].sort();
+        const base = el.photosOnly.checked ? products.filter(hasPhoto) : products;
+        const cats = [...new Set(base.map((p) => p.category).filter(Boolean))].sort();
         const cur = el.catFilter.value;
         el.catFilter.innerHTML = `<option value="">Bütün kateqoriyalar</option>`;
         cats.forEach((c) => el.catFilter.add(new Option(c, c)));
-        el.catFilter.value = cur;
-      }
-
-      function updateKPIs() {
-        const total = products.length;
-        const visible = products.filter(isVisibleOnStorefront).length;
-        const noImg = products.filter((p) => !normalizeImage(p.image || p.imageUrl)).length;
-        const hiddenCount = total - visible;
-        document.getElementById("kpi-total").textContent = String(total);
-        document.getElementById("kpi-visible").textContent = String(visible);
-        document.getElementById("kpi-hidden").textContent = String(hiddenCount);
-        document.getElementById("kpi-no-img").textContent = String(noImg);
+        el.catFilter.value = cats.includes(cur) ? cur : "";
       }
 
       function renderCatalog() {
-        updateKPIs();
+        refreshCategories();
         const q = el.search.value.trim().toLowerCase();
         const cat = el.catFilter.value;
+        const onlyPhotos = el.photosOnly.checked;
 
         const filtered = products.filter((p) => {
-          const okCat = !cat || p.category === cat;
-          const hay = [p._docId, p.id, p.name, p.description, p.barcode, p.sku, p.category]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase();
-          const okText = !q || hay.includes(q);
-          const hasImg = Boolean(normalizeImage(p.image || p.imageUrl));
-          const vis = isVisibleOnStorefront(p);
-
-          let okFilter = true;
-          if (activeFilter === "visible") okFilter = vis;
-          else if (activeFilter === "hidden") okFilter = !vis;
-          else if (activeFilter === "no-image") okFilter = !hasImg;
-          else if (activeFilter === "pos-sync") okFilter = p.source === "pos_sync";
-          return okCat && okText && okFilter;
+          if (onlyPhotos && !hasPhoto(p)) return false;
+          if (cat && p.category !== cat) return false;
+          if (!q) return true;
+          const hay = [p._docId, p.id, p.name, p.description, p.category].filter(Boolean).join(" ").toLowerCase();
+          return hay.includes(q);
         });
 
-        el.countLabel.textContent = `${filtered.length} / ${products.length} məhsul göstərilir`;
+        const photoCount = products.filter(hasPhoto).length;
+        el.countLabel.textContent = `Göstərilir: ${filtered.length} (Şəkilli: ${photoCount}, Cəmi Firestore: ${products.length})`;
         el.tbody.innerHTML = "";
 
-        for (const p of filtered.slice(0, 120)) {
+        for (const p of filtered) {
           const imgUrl = normalizeImage(p.image || p.imageUrl);
-          const vis = isVisibleOnStorefront(p);
           const tr = document.createElement("tr");
 
           const imgCell = imgUrl
             ? `<img class="thumb" src="${imgUrl}" alt="${p.name || ""}" loading="lazy" />`
             : `<div class="thumb-empty">Yoxdur</div>`;
 
-          const statusBadge = vis
-            ? `<span class="badge">Aktiv</span>`
-            : !imgUrl
-              ? `<span class="badge badge-warn">Şəkilsiz / Gizli</span>`
-              : `<span class="badge badge-off">Gizli</span>`;
-
           tr.innerHTML = `
             <td>${imgCell}</td>
             <td>
               <strong>${p.name || "(Adsız)"}</strong>
-              <div class="muted">${[p.description, p.sku ? `SKU: ${p.sku}` : "", p.barcode ? `Barkod: ${p.barcode}` : ""].filter(Boolean).join(" · ")}</div>
+              <div class="muted">${p.description || ""}</div>
             </td>
             <td>${p.category || "—"}</td>
-            <td>${fmt(p.price)}</td>
-            <td>${fmt(p.costPrice)}</td>
-            <td>${Math.floor(num(p.stock))}</td>
-            <td>${statusBadge}</td>
+            <td>${p.priceText || fmt(p.price)}</td>
+            <td>${Math.max(0, Math.floor(num(p.stock)))}</td>
             <td style="white-space:nowrap; display:flex; gap:6px;">
-              <button class="btn btn-ghost btn-sm toggle-vis" type="button">${vis ? "Gizlət" : "Göstər"}</button>
               <button class="btn btn-primary btn-sm edit" type="button">Düzəlt</button>
+              <button class="btn btn-danger btn-sm del" type="button">Sil</button>
             </td>`;
 
           tr.querySelector(".edit").onclick = () => openModal(p);
-          tr.querySelector(".toggle-vis").onclick = async () => {
-            const nextShow = !vis;
-            if (nextShow && !imgUrl) {
-              showStatus("Vitrinə çıxarmaq üçün əvvəl şəkil URL əlavə edin.", true);
-              openModal(p);
-              return;
-            }
-            await updateDoc(doc(db, "products", p._docId), {
-              showOnStorefront: nextShow,
-              updatedAt: serverTimestamp(),
-            });
-            showStatus(`${p.name} ${nextShow ? "vitrində aktivləşdirildi" : "vitrindən gizlədildi"}.`);
+          tr.querySelector(".del").onclick = async () => {
+            if (!confirm(`"${p.name || p._docId}" silinsin?`)) return;
+            await deleteDoc(doc(db, "products", p._docId));
+            showStatus(`Silindi: ${p.name || p._docId}`);
           };
           el.tbody.appendChild(tr);
         }
@@ -507,19 +399,20 @@
         el.imageHint.textContent = url;
       }
 
+      function nextNumericId() {
+        const maxId = products.reduce((m, p) => Math.max(m, Number(p.id) || Number(p._docId) || 0), 0);
+        return maxId + 1;
+      }
+
       function openModal(p = null) {
         el.docId.value = p?._docId || "";
         el.name.value = p?.name || "";
         el.description.value = p?.description || "";
-        el.barcode.value = p?.barcode || "";
-        el.sku.value = p?.sku || "";
-        el.cost.value = p?.costPrice ?? "";
         el.price.value = p?.price ?? "";
-        el.stock.value = p?.stock ?? 0;
+        el.stock.value = p?.stock ?? 1;
         el.category.value = p?.category || "";
         el.image.value = p?.image || p?.imageUrl || "";
-        el.showStorefront.checked = p ? isVisibleOnStorefront(p) : true;
-        el.modalTitle.textContent = p ? `Məhsulu redaktə et (#${p._docId})` : "Yeni məhsul";
+        el.modalTitle.textContent = p ? `Düzəlt (#${p._docId})` : "Yeni məhsul";
         updateImagePreview();
         el.backdrop.classList.remove("hidden");
       }
@@ -529,139 +422,49 @@
       el.cancelBtn.onclick = () => el.backdrop.classList.add("hidden");
       el.search.oninput = renderCatalog;
       el.catFilter.onchange = renderCatalog;
-
-      document.querySelectorAll(".pill").forEach((btn) => {
-        btn.onclick = () => {
-          document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeFilter = btn.dataset.filter;
-          renderCatalog();
-        };
-      });
+      el.photosOnly.onchange = renderCatalog;
 
       el.form.onsubmit = async (e) => {
         e.preventDefault();
         const price = num(el.price.value);
-        const costPrice = num(el.cost.value);
         const stock = Math.max(0, Math.floor(num(el.stock.value)));
         const image = normalizeImage(el.image.value);
-        const showOnStorefront = Boolean(el.showStorefront.checked && image);
-
-        const payload = {
-          name: el.name.value.trim(),
-          description: el.description.value.trim(),
-          barcode: el.barcode.value.trim(),
-          sku: el.sku.value.trim(),
-          costPrice,
-          price,
-          priceText: fmt(price),
-          stock,
-          available: stock > 0,
-          category: el.category.value.trim(),
-          image,
-          showOnStorefront,
-          updatedAt: serverTimestamp(),
-        };
 
         if (el.docId.value) {
-          await updateDoc(doc(db, "products", el.docId.value), payload);
-        } else {
-          await addDoc(collection(db, "products"), {
-            ...payload,
-            source: "catalog_editor",
-            createdAt: serverTimestamp(),
+          await updateDoc(doc(db, "products", el.docId.value), {
+            name: el.name.value.trim(),
+            description: el.description.value.trim(),
+            price,
+            priceText: fmt(price),
+            stock,
+            available: stock > 0,
+            category: el.category.value.trim(),
+            image,
+            showOnStorefront: Boolean(image),
+            updatedAt: serverTimestamp(),
           });
+          showStatus("Məhsul yeniləndi.");
+        } else {
+          const newId = nextNumericId();
+          await setDoc(doc(db, "products", String(newId)), {
+            id: newId,
+            name: el.name.value.trim(),
+            description: el.description.value.trim(),
+            price,
+            priceText: fmt(price),
+            stock,
+            available: stock > 0,
+            category: el.category.value.trim(),
+            image,
+            showOnStorefront: Boolean(image),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          showStatus(`Yeni məhsul əlavə edildi (#${newId}).`);
         }
         el.backdrop.classList.add("hidden");
-        showStatus("Məhsul yadda saxlandı.");
       };
 
-      // Hide all currently photo-less products from storefront in batches
-      el.hidePhotolessBtn.onclick = async () => {
-        const targets = products.filter(
-          (p) => !normalizeImage(p.image || p.imageUrl) && p.showOnStorefront !== false
-        );
-        if (!targets.length) {
-          showStatus("Gizlədiləcək şəkilsiz aktiv məhsul tapılmadı.");
-          return;
-        }
-        if (!confirm(`${targets.length} şəkilsiz məhsul vitrindən gizlədilsin? (Anbar qalığı silinmir)`)) return;
-
-        let updated = 0;
-        for (let i = 0; i < targets.length; i += 400) {
-          const batch = writeBatch(db);
-          const slice = targets.slice(i, i + 400);
-          for (const p of slice) {
-            batch.update(doc(db, "products", p._docId), {
-              showOnStorefront: false,
-              updatedAt: serverTimestamp(),
-            });
-          }
-          await batch.commit();
-          updated += slice.length;
-        }
-        showStatus(`${updated} şəkilsiz məhsul vitrindən gizlədildi.`);
-      };
-
-      // Safe catalog import (defaults to showOnStorefront: false)
-      el.importBtn.onclick = () => el.importFile.click();
-      el.importFile.onchange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const text = await file.text();
-        let rows = [];
-        if (file.name.endsWith(".json")) {
-          rows = JSON.parse(text);
-        } else {
-          const lines = text.split(/\r?\n/).filter(Boolean);
-          const headers = lines[0].split(";").map((h) => h.trim());
-          rows = lines.slice(1).map((line) => {
-            const cols = line.split(";");
-            const obj = {};
-            headers.forEach((h, i) => (obj[h] = (cols[i] || "").trim()));
-            return {
-              sku: obj["Malın kodu"] || "",
-              barcode: (obj["Barkod"] || "").replace(/\s+/g, ""),
-              category: obj["Bölmə"] || "",
-              name: obj["Adı"] || "",
-              price: num(obj["Pərakəndə qiyməti"]),
-              costPrice: num(obj["Alış qiyməti"]),
-              stock: Math.max(0, Math.floor(num(obj["Qalanı"]))),
-            };
-          });
-        }
-        let count = 0;
-        for (const r of rows) {
-          if (!r.name) continue;
-          const match = products.find(
-            (p) => (r.sku && String(p.sku) === String(r.sku)) || (r.barcode && String(p.barcode) === String(r.barcode))
-          );
-          const docId = match?._docId || (r.sku ? `sku_${r.sku}` : doc(collection(db, "products")).id);
-          await setDoc(
-            doc(db, "products", docId),
-            {
-              name: r.name,
-              sku: r.sku || "",
-              barcode: r.barcode || "",
-              category: r.category || "",
-              price: num(r.price),
-              priceText: fmt(r.price),
-              costPrice: num(r.costPrice),
-              stock: Math.max(0, Math.floor(num(r.stock))),
-              available: num(r.stock) > 0,
-              showOnStorefront: match ? isVisibleOnStorefront(match) : false,
-              source: match?.source || "pos_sync",
-              updatedAt: serverTimestamp(),
-            },
-            { merge: true }
-          );
-          count++;
-        }
-        showStatus(`${count} məhsul gizli rejimdə yeniləndi.`);
-        el.importFile.value = "";
-      };
-
-      // Auth
       el.loginBtn.onclick = () => signInWithPopup(auth, provider);
       el.logoutBtn.onclick = () => signOut(auth);
 
@@ -673,7 +476,7 @@
         if (!user) {
           el.authView.classList.remove("hidden");
           el.appView.classList.add("hidden");
-          [el.importBtn, el.hidePhotolessBtn, el.addBtn, el.logoutBtn].forEach((b) => b.classList.add("hidden"));
+          [el.addBtn, el.logoutBtn].forEach((b) => b.classList.add("hidden"));
           el.userEmail.textContent = "";
           return;
         }
@@ -684,14 +487,13 @@
         }
         el.authView.classList.add("hidden");
         el.appView.classList.remove("hidden");
-        [el.importBtn, el.hidePhotolessBtn, el.addBtn, el.logoutBtn].forEach((b) => b.classList.remove("hidden"));
+        [el.addBtn, el.logoutBtn].forEach((b) => b.classList.remove("hidden"));
         el.userEmail.textContent = user.email;
 
         unsubProducts = onSnapshot(collection(db, "products"), (snap) => {
           products = snap.docs
             .map((d) => ({ _docId: d.id, ...d.data() }))
             .sort((a, b) => (Number(a.id ?? a._docId) || 999999) - (Number(b.id ?? b._docId) || 999999));
-          refreshCategories();
           renderCatalog();
         });
       });
