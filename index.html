@@ -187,10 +187,6 @@
           <div class="toolbar">
             <input id="search-input" type="search" placeholder="Ad, kateqoriya və ya ID ilə axtar..." />
             <select id="category-filter"><option value="">Bütün kateqoriyalar</option></select>
-            <label class="muted" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-              <input id="photos-only" type="checkbox" checked />
-              Yalnız şəkilli məhsullar (mikoshop.org)
-            </label>
           </div>
 
           <div id="count-label" class="muted" style="margin-bottom:8px;"></div>
@@ -342,7 +338,6 @@
         statusBar: document.getElementById("status-bar"),
         search: document.getElementById("search-input"),
         catFilter: document.getElementById("category-filter"),
-        photosOnly: document.getElementById("photos-only"),
         countLabel: document.getElementById("count-label"),
         tbody: document.getElementById("catalog-tbody"),
         backdrop: document.getElementById("modal-backdrop"),
@@ -379,13 +374,8 @@
         return /^https?:\/\//i.test(clean) ? clean : STORE_BASE_URL + clean.replace(/^\/+/, "");
       }
 
-      function hasPhoto(p) {
-        return Boolean(normalizeImage(p.image || p.imageUrl));
-      }
-
       function getAllCategories() {
-        const base = el.photosOnly.checked ? products.filter(hasPhoto) : products;
-        return [...new Set([...DEFAULT_CATEGORIES, ...base.map((p) => p.category).filter(Boolean)])].sort((a, b) =>
+        return [...new Set([...DEFAULT_CATEGORIES, ...products.map((p) => p.category).filter(Boolean)])].sort((a, b) =>
           a.localeCompare(b, "az")
         );
       }
@@ -440,18 +430,15 @@
         refreshCategories();
         const q = el.search.value.trim().toLowerCase();
         const cat = el.catFilter.value;
-        const onlyPhotos = el.photosOnly.checked;
 
         const filtered = products.filter((p) => {
-          if (onlyPhotos && !hasPhoto(p)) return false;
           if (cat && p.category !== cat) return false;
           if (!q) return true;
           const hay = [p._docId, p.id, p.name, p.category].filter(Boolean).join(" ").toLowerCase();
           return hay.includes(q);
         });
 
-        const photoCount = products.filter(hasPhoto).length;
-        el.countLabel.textContent = `Göstərilir: ${filtered.length} (Şəkilli: ${photoCount}, Cəmi Firestore: ${products.length})`;
+        el.countLabel.textContent = `Göstərilir: ${filtered.length} (Cəmi Firestore: ${products.length})`;
         el.tbody.innerHTML = "";
 
         for (const p of filtered) {
@@ -533,7 +520,6 @@
       el.cancelBtn.onclick = () => el.backdrop.classList.add("hidden");
       el.search.oninput = renderCatalog;
       el.catFilter.onchange = renderCatalog;
-      el.photosOnly.onchange = renderCatalog;
 
       el.form.onsubmit = async (e) => {
         e.preventDefault();
