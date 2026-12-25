@@ -65,6 +65,26 @@
       .btn-primary:hover { background: var(--accent-hover); }
       .btn-ghost { background: #eef2f6; color: var(--text); }
       .btn-danger { background: #fee2e2; color: var(--danger); }
+      .btn-toggle-warn {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #f59e0b;
+      }
+      .btn-toggle-warn.is-active {
+        background: var(--danger);
+        color: #fff;
+        border-color: var(--danger);
+      }
+      .badge-unavail {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        background: #fee2e2;
+        color: var(--danger);
+      }
       .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
       .toolbar input, .toolbar select {
         padding: 9px 12px;
@@ -127,15 +147,16 @@
         gap: 10px;
       }
       .form-group label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; }
-      .form-group input, .form-group textarea {
+      .form-group input, .form-group select, .form-group textarea {
         width: 100%;
         padding: 9px 11px;
         border: 1px solid var(--border);
         border-radius: 10px;
         font-size: 0.92rem;
         font-family: inherit;
+        background: #fff;
       }
-      .inline-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+      .inline-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
       .preview-box { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
       .preview-box img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
     </style>
@@ -217,8 +238,28 @@
             </div>
             <div class="form-group">
               <label for="prod-category">Kateqoriya</label>
-              <input id="prod-category" type="text" />
+              <select id="prod-category">
+                <option value="">Kateqoriya seçin</option>
+              </select>
+              <input
+                id="prod-category-custom"
+                type="text"
+                class="hidden"
+                style="margin-top:6px;"
+                placeholder="Yeni kateqoriya adı..."
+              />
             </div>
+          </div>
+          <div class="form-group">
+            <button
+              id="temp-unavailable-btn"
+              class="btn btn-toggle-warn"
+              type="button"
+              aria-pressed="false"
+              data-unavailable="false"
+            >
+              Müvvəqəti mövcud deyil
+            </button>
           </div>
           <div class="form-group">
             <label for="prod-image">Şəkil URL (və ya images/1.jpg)</label>
@@ -258,6 +299,25 @@
 
       const ADMIN_EMAIL = "mikoshopofficial@gmail.com";
       const STORE_BASE_URL = "https://mikoshop.org/";
+      const DEFAULT_CATEGORIES = [
+        "Gellər",
+        "Balzamlar",
+        "Şampunlar",
+        "Skrablar",
+        "Dodaq",
+        "Kişilər üçün",
+        "Qadınlar üçün",
+        "Ağız Boşluğuna Qulluq",
+        "Dezodorant/Antiperspirantlar",
+        "Təmizlik Vasitələri",
+        "Tərəzilər",
+        "Şirəçəkənlər",
+        "Fenlər",
+        "Saçqırxan Maşınlar",
+        "Dəstlər",
+        "Uşaqlar",
+        "Bijuteriya",
+      ];
       const firebaseConfig = {
         apiKey: "AIzaSyCqBQbm2BOUtq7B4leP7t_chX36xI8yIKU",
         authDomain: "miko-shop-c7be8.firebaseapp.com",
@@ -299,6 +359,8 @@
         price: document.getElementById("prod-price"),
         stock: document.getElementById("prod-stock"),
         category: document.getElementById("prod-category"),
+        categoryCustom: document.getElementById("prod-category-custom"),
+        tempUnavailableBtn: document.getElementById("temp-unavailable-btn"),
         image: document.getElementById("prod-image"),
         imagePreview: document.getElementById("prod-image-preview"),
         imageHint: document.getElementById("prod-image-hint"),
@@ -327,13 +389,57 @@
         return Boolean(normalizeImage(p.image || p.imageUrl));
       }
 
-      function refreshCategories() {
+      function getAllCategories() {
         const base = el.photosOnly.checked ? products.filter(hasPhoto) : products;
-        const cats = [...new Set(base.map((p) => p.category).filter(Boolean))].sort();
+        return [...new Set([...DEFAULT_CATEGORIES, ...base.map((p) => p.category).filter(Boolean)])].sort((a, b) =>
+          a.localeCompare(b, "az")
+        );
+      }
+
+      function refreshCategories() {
+        const cats = getAllCategories();
         const cur = el.catFilter.value;
         el.catFilter.innerHTML = `<option value="">Bütün kateqoriyalar</option>`;
         cats.forEach((c) => el.catFilter.add(new Option(c, c)));
         el.catFilter.value = cats.includes(cur) ? cur : "";
+      }
+
+      function populateFormCategories(selectedCat = "") {
+        const cats = getAllCategories();
+        el.category.innerHTML = `<option value="">Kateqoriya seçin</option>`;
+        cats.forEach((c) => el.category.add(new Option(c, c)));
+        el.category.add(new Option("+ Yeni kateqoriya...", "__custom__"));
+
+        if (selectedCat && cats.includes(selectedCat)) {
+          el.category.value = selectedCat;
+          el.categoryCustom.value = "";
+          el.categoryCustom.classList.add("hidden");
+        } else if (selectedCat) {
+          el.category.value = "__custom__";
+          el.categoryCustom.value = selectedCat;
+          el.categoryCustom.classList.remove("hidden");
+        } else {
+          el.category.value = "";
+          el.categoryCustom.value = "";
+          el.categoryCustom.classList.add("hidden");
+        }
+      }
+
+      function setTempUnavailableState(isUnavailable) {
+        const active = Boolean(isUnavailable);
+        el.tempUnavailableBtn.dataset.unavailable = String(active);
+        el.tempUnavailableBtn.setAttribute("aria-pressed", String(active));
+        el.tempUnavailableBtn.classList.toggle("is-active", active);
+        el.tempUnavailableBtn.textContent = active
+          ? "Müvvəqəti mövcud deyil (Aktiv)"
+          : "Müvvəqəti mövcud deyil";
+      }
+
+      function getSelectedCategoryValue() {
+        if (el.category.value === "__custom__") {
+          return el.categoryCustom.value.trim();
+        }
+        return el.category.value.trim();
       }
 
       function renderCatalog() {
@@ -356,6 +462,7 @@
 
         for (const p of filtered) {
           const imgUrl = normalizeImage(p.image || p.imageUrl);
+          const isUnavail = p.available === false;
           const tr = document.createElement("tr");
 
           const imgCell = imgUrl
@@ -366,6 +473,7 @@
             <td>${imgCell}</td>
             <td>
               <strong>${p.name || "(Adsız)"}</strong>
+              ${isUnavail ? `<span class="badge-unavail">Mövcud deyil</span>` : ""}
               <div class="muted">${p.description || ""}</div>
             </td>
             <td>${p.category || "—"}</td>
@@ -410,12 +518,24 @@
         el.description.value = p?.description || "";
         el.price.value = p?.price ?? "";
         el.stock.value = p?.stock ?? 1;
-        el.category.value = p?.category || "";
+        populateFormCategories(p?.category || "");
+        setTempUnavailableState(p ? p.available === false : false);
         el.image.value = p?.image || p?.imageUrl || "";
         el.modalTitle.textContent = p ? `Düzəlt (#${p._docId})` : "Yeni məhsul";
         updateImagePreview();
         el.backdrop.classList.remove("hidden");
       }
+
+      el.category.onchange = () => {
+        const isCustom = el.category.value === "__custom__";
+        el.categoryCustom.classList.toggle("hidden", !isCustom);
+        if (isCustom) el.categoryCustom.focus();
+      };
+
+      el.tempUnavailableBtn.onclick = () => {
+        const currentlyUnavailable = el.tempUnavailableBtn.dataset.unavailable === "true";
+        setTempUnavailableState(!currentlyUnavailable);
+      };
 
       el.image.oninput = updateImagePreview;
       el.addBtn.onclick = () => openModal(null);
@@ -429,6 +549,9 @@
         const price = num(el.price.value);
         const stock = Math.max(0, Math.floor(num(el.stock.value)));
         const image = normalizeImage(el.image.value);
+        const category = getSelectedCategoryValue();
+        const tempUnavailable = el.tempUnavailableBtn.dataset.unavailable === "true";
+        const available = tempUnavailable ? false : stock > 0;
 
         if (el.docId.value) {
           await updateDoc(doc(db, "products", el.docId.value), {
@@ -437,8 +560,8 @@
             price,
             priceText: fmt(price),
             stock,
-            available: stock > 0,
-            category: el.category.value.trim(),
+            available,
+            category,
             image,
             showOnStorefront: Boolean(image),
             updatedAt: serverTimestamp(),
@@ -453,8 +576,8 @@
             price,
             priceText: fmt(price),
             stock,
-            available: stock > 0,
-            category: el.category.value.trim(),
+            available,
+            category,
             image,
             showOnStorefront: Boolean(image),
             createdAt: serverTimestamp(),
