@@ -156,7 +156,7 @@
         font-family: inherit;
         background: #fff;
       }
-      .inline-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+      .inline-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
       .preview-box { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
       .preview-box img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
     </style>
@@ -185,7 +185,7 @@
 
         <section class="card">
           <div class="toolbar">
-            <input id="search-input" type="search" placeholder="Ad, təsvir, kateqoriya və ya ID ilə axtar..." />
+            <input id="search-input" type="search" placeholder="Ad, kateqoriya və ya ID ilə axtar..." />
             <select id="category-filter"><option value="">Bütün kateqoriyalar</option></select>
             <label class="muted" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
               <input id="photos-only" type="checkbox" checked />
@@ -202,7 +202,6 @@
                   <th>Ad</th>
                   <th>Kateqoriya</th>
                   <th>Qiymət</th>
-                  <th>Qalıq</th>
                   <th></th>
                 </tr>
               </thead>
@@ -231,10 +230,6 @@
             <div class="form-group">
               <label for="prod-price">Qiymət (₼)</label>
               <input id="prod-price" type="number" step="0.01" min="0" required />
-            </div>
-            <div class="form-group">
-              <label for="prod-stock">Qalıq (ədəd)</label>
-              <input id="prod-stock" type="number" step="1" min="0" value="1" />
             </div>
             <div class="form-group">
               <label for="prod-category">Kateqoriya</label>
@@ -357,7 +352,6 @@
         name: document.getElementById("prod-name"),
         description: document.getElementById("prod-description"),
         price: document.getElementById("prod-price"),
-        stock: document.getElementById("prod-stock"),
         category: document.getElementById("prod-category"),
         categoryCustom: document.getElementById("prod-category-custom"),
         tempUnavailableBtn: document.getElementById("temp-unavailable-btn"),
@@ -452,7 +446,7 @@
           if (onlyPhotos && !hasPhoto(p)) return false;
           if (cat && p.category !== cat) return false;
           if (!q) return true;
-          const hay = [p._docId, p.id, p.name, p.description, p.category].filter(Boolean).join(" ").toLowerCase();
+          const hay = [p._docId, p.id, p.name, p.category].filter(Boolean).join(" ").toLowerCase();
           return hay.includes(q);
         });
 
@@ -474,11 +468,9 @@
             <td>
               <strong>${p.name || "(Adsız)"}</strong>
               ${isUnavail ? `<span class="badge-unavail">Mövcud deyil</span>` : ""}
-              <div class="muted">${p.description || ""}</div>
             </td>
             <td>${p.category || "—"}</td>
             <td>${p.priceText || fmt(p.price)}</td>
-            <td>${Math.max(0, Math.floor(num(p.stock)))}</td>
             <td style="white-space:nowrap; display:flex; gap:6px;">
               <button class="btn btn-primary btn-sm edit" type="button">Düzəlt</button>
               <button class="btn btn-danger btn-sm del" type="button">Sil</button>
@@ -517,7 +509,6 @@
         el.name.value = p?.name || "";
         el.description.value = p?.description || "";
         el.price.value = p?.price ?? "";
-        el.stock.value = p?.stock ?? 1;
         populateFormCategories(p?.category || "");
         setTempUnavailableState(p ? p.available === false : false);
         el.image.value = p?.image || p?.imageUrl || "";
@@ -547,11 +538,10 @@
       el.form.onsubmit = async (e) => {
         e.preventDefault();
         const price = num(el.price.value);
-        const stock = Math.max(0, Math.floor(num(el.stock.value)));
         const image = normalizeImage(el.image.value);
         const category = getSelectedCategoryValue();
         const tempUnavailable = el.tempUnavailableBtn.dataset.unavailable === "true";
-        const available = tempUnavailable ? false : stock > 0;
+        const available = !tempUnavailable;
 
         if (el.docId.value) {
           await updateDoc(doc(db, "products", el.docId.value), {
@@ -559,7 +549,6 @@
             description: el.description.value.trim(),
             price,
             priceText: fmt(price),
-            stock,
             available,
             category,
             image,
@@ -575,7 +564,6 @@
             description: el.description.value.trim(),
             price,
             priceText: fmt(price),
-            stock,
             available,
             category,
             image,
