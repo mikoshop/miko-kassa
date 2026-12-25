@@ -88,8 +88,6 @@
       .status-bar.error { background: #fee2e2; color: var(--danger); }
       table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
       th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-      .name-cell { max-width: 420px; }
-      .name-cell strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .thumb {
         width: 46px;
         height: 46px;
@@ -206,7 +204,7 @@
           </div>
           <div class="form-group">
             <label for="prod-description">Təsvir</label>
-            <textarea id="prod-description" rows="3" placeholder="Məsələn: 380 ml"></textarea>
+            <textarea id="prod-description" rows="2" placeholder="Məsələn: 380 ml"></textarea>
           </div>
           <div class="inline-row">
             <div class="form-group">
@@ -366,7 +364,10 @@
 
           tr.innerHTML = `
             <td>${imgCell}</td>
-            <td class="name-cell"><strong title="${(p.name || "").replace(/"/g, "&quot;")}">${p.name || "(Adsız)"}</strong></td>
+            <td>
+              <strong>${p.name || "(Adsız)"}</strong>
+              <div class="muted">${p.description || ""}</div>
+            </td>
             <td>${p.category || "—"}</td>
             <td>${p.priceText || fmt(p.price)}</td>
             <td>${Math.max(0, Math.floor(num(p.stock)))}</td>
