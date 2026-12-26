@@ -182,6 +182,11 @@
         border-radius: 12px;
         background: #f9fbfd;
       }
+      .banner-fields {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
       .banner-thumb {
         width: 88px;
         height: 52px;
@@ -202,7 +207,7 @@
       .banner-add-row { display: flex; gap: 8px; flex-wrap: wrap; }
       .banner-add-row input {
         flex: 1;
-        min-width: 240px;
+        min-width: 200px;
         padding: 9px 11px;
         border: 1px solid var(--border);
         border-radius: 10px;
@@ -241,7 +246,7 @@
           <div class="banner-header">
             <div>
               <h2 style="margin:0; font-size:1.05rem;">Banner İdarəetməsi (mikoshop.org)</h2>
-              <div class="muted">Şəkil əlavə edin, dəyişdirin, sırasını dəyişin və yadda saxlayın.</div>
+              <div class="muted">Şəkil və istəyə bağlı keçid (link) əlavə edin, dəyişdirin, sırasını dəyişin və yadda saxlayın.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <div class="banner-tabs" role="tablist" aria-label="Banner dili">
@@ -256,6 +261,7 @@
 
           <div class="banner-add-row">
             <input id="new-banner-url" type="url" placeholder="Yeni banner şəkil URL-i (https://...)" />
+            <input id="new-banner-link" type="url" placeholder="Keçid linki (istəyə bağlı, https://...)" />
             <button type="button" id="add-banner-btn" class="btn btn-ghost">+ Banner əlavə et</button>
           </div>
         </section>
@@ -368,8 +374,8 @@
       const ADMIN_EMAIL = "mikoshopofficial@gmail.com";
       const STORE_BASE_URL = "https://mikoshop.org/";
       const DEFAULT_BANNERS = {
-        az: ["https://i.ibb.co/S7wYQ11y/17983093637149111204088882718.jpg"],
-        ru: ["https://i.ibb.co/pBzNcC3N/17983105468531927844583800522722.jpg"],
+        az: [{ url: "https://i.ibb.co/S7wYQ11y/17983093637149111204088882718.jpg", link: "" }],
+        ru: [{ url: "https://i.ibb.co/pBzNcC3N/17983105468531927844583800522722.jpg", link: "" }],
       };
       const DEFAULT_CATEGORIES = [
         "Gellər",
@@ -409,10 +415,7 @@
       let unsubProducts = null;
       let unsubBanners = null;
       let activeBannerLang = "az";
-      let bannerState = {
-        az: [...DEFAULT_BANNERS.az],
-        ru: [...DEFAULT_BANNERS.ru],
-      };
+      let bannerState = cloneDefaultBanners();
 
       const el = {
         authView: document.getElementById("auth-view"),
@@ -426,6 +429,7 @@
         bannerTabs: [...document.querySelectorAll(".banner-tab")],
         bannerList: document.getElementById("banner-list"),
         newBannerUrl: document.getElementById("new-banner-url"),
+        newBannerLink: document.getElementById("new-banner-link"),
         addBannerBtn: document.getElementById("add-banner-btn"),
         saveBannersBtn: document.getElementById("save-banners-btn"),
         search: document.getElementById("search-input"),
@@ -454,6 +458,39 @@
         return Number.isFinite(n) ? n : 0;
       };
 
+      function cloneDefaultBanners() {
+        return {
+          az: DEFAULT_BANNERS.az.map((b) => ({ ...b })),
+          ru: DEFAULT_BANNERS.ru.map((b) => ({ ...b })),
+        };
+      }
+
+      function normalizeBannerItem(item) {
+        if (typeof item === "string") {
+          return { url: item.trim(), link: "" };
+        }
+        if (item && typeof item === "object") {
+          return {
+            url: String(item.url || item.image || "").trim(),
+            link: String(item.link || item.href || item.targetUrl || "").trim(),
+          };
+        }
+        return { url: "", link: "" };
+      }
+
+      function normalizeBannerList(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList.map(normalizeBannerItem).filter((b) => b.url);
+      }
+
+      function normalizeExternalLink(raw) {
+        const clean = String(raw || "").trim();
+        if (!clean) return "";
+        if (/^https?:\/\//i.test(clean)) return clean;
+        if (clean.startsWith("/")) return STORE_BASE_URL + clean.replace(/^\/+/, "");
+        return `https://${clean}`;
+      }
+
       function showStatus(msg, isError = false) {
         el.statusBar.textContent = msg;
         el.statusBar.classList.toggle("error", isError);
@@ -480,26 +517,40 @@
           return;
         }
 
-        list.forEach((url, idx) => {
+        list.forEach((item, idx) => {
           const row = document.createElement("div");
           row.className = "banner-row";
 
           const img = document.createElement("img");
           img.className = "banner-thumb";
-          img.src = normalizeImage(url);
+          img.src = normalizeImage(item.url);
           img.alt = `Banner ${idx + 1}`;
           img.onerror = () => { img.style.opacity = "0.35"; };
 
-          const input = document.createElement("input");
-          input.type = "url";
-          input.className = "banner-url-input";
-          input.value = url;
-          input.placeholder = "https://...";
-          input.addEventListener("input", () => {
-            bannerState[activeBannerLang][idx] = input.value.trim();
-            img.src = normalizeImage(input.value);
+          const fields = document.createElement("div");
+          fields.className = "banner-fields";
+
+          const urlInput = document.createElement("input");
+          urlInput.type = "url";
+          urlInput.className = "banner-url-input";
+          urlInput.value = item.url;
+          urlInput.placeholder = "Şəkil URL-i (https://...)";
+          urlInput.addEventListener("input", () => {
+            bannerState[activeBannerLang][idx].url = urlInput.value.trim();
+            img.src = normalizeImage(urlInput.value);
             img.style.opacity = "1";
           });
+
+          const linkInput = document.createElement("input");
+          linkInput.type = "url";
+          linkInput.className = "banner-url-input";
+          linkInput.value = item.link || "";
+          linkInput.placeholder = "Keçid linki (istəyə bağlı, https://...)";
+          linkInput.addEventListener("input", () => {
+            bannerState[activeBannerLang][idx].link = linkInput.value.trim();
+          });
+
+          fields.append(urlInput, linkInput);
 
           const actions = document.createElement("div");
           actions.className = "banner-actions";
@@ -536,7 +587,7 @@
           };
 
           actions.append(upBtn, downBtn, delBtn);
-          row.append(img, input, actions);
+          row.append(img, fields, actions);
           el.bannerList.appendChild(row);
         });
       }
@@ -549,20 +600,35 @@
       });
 
       el.addBannerBtn.onclick = () => {
-        const raw = el.newBannerUrl.value.trim();
-        if (!raw) {
+        const rawUrl = el.newBannerUrl.value.trim();
+        const rawLink = el.newBannerLink.value.trim();
+        if (!rawUrl) {
           showStatus("Zəhmət olmasa banner şəkil URL-i daxil edin.", true);
           el.newBannerUrl.focus();
           return;
         }
-        bannerState[activeBannerLang].push(raw);
+        bannerState[activeBannerLang].push({
+          url: rawUrl,
+          link: rawLink ? normalizeExternalLink(rawLink) : "",
+        });
         el.newBannerUrl.value = "";
+        el.newBannerLink.value = "";
         renderBannerManager();
       };
 
       el.saveBannersBtn.onclick = async () => {
-        const cleanAz = (bannerState.az || []).map((u) => String(u || "").trim()).filter(Boolean);
-        const cleanRu = (bannerState.ru || []).map((u) => String(u || "").trim()).filter(Boolean);
+        const cleanAz = (bannerState.az || [])
+          .map((b) => ({
+            url: String(b?.url || "").trim(),
+            link: b?.link ? normalizeExternalLink(b.link) : "",
+          }))
+          .filter((b) => b.url);
+        const cleanRu = (bannerState.ru || [])
+          .map((b) => ({
+            url: String(b?.url || "").trim(),
+            link: b?.link ? normalizeExternalLink(b.link) : "",
+          }))
+          .filter((b) => b.url);
         bannerState = { az: cleanAz, ru: cleanRu };
 
         el.saveBannersBtn.disabled = true;
@@ -577,7 +643,7 @@
             { merge: true }
           );
           renderBannerManager();
-          showStatus("Bannerlər yadda saxlanıldı (settings/banners).");
+          showStatus("Bannerlər və keçid linkləri yadda saxlanıldı (settings/banners).");
         } catch (err) {
           showStatus(`Banner xətası: ${err.message}`, true);
         } finally {
@@ -806,14 +872,11 @@
           if (snap.exists()) {
             const data = snap.data() || {};
             bannerState = {
-              az: Array.isArray(data.az) ? [...data.az] : [...DEFAULT_BANNERS.az],
-              ru: Array.isArray(data.ru) ? [...data.ru] : [...DEFAULT_BANNERS.ru],
+              az: Array.isArray(data.az) ? normalizeBannerList(data.az) : cloneDefaultBanners().az,
+              ru: Array.isArray(data.ru) ? normalizeBannerList(data.ru) : cloneDefaultBanners().ru,
             };
           } else {
-            bannerState = {
-              az: [...DEFAULT_BANNERS.az],
-              ru: [...DEFAULT_BANNERS.ru],
-            };
+            bannerState = cloneDefaultBanners();
           }
           renderBannerManager();
         });
