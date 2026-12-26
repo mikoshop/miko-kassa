@@ -159,6 +159,59 @@
       .inline-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
       .preview-box { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
       .preview-box img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+
+      /* Banner Manager */
+      .banner-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .banner-tabs { display: inline-flex; gap: 6px; }
+      .banner-tab.active { background: var(--accent); color: #fff; }
+      .banner-list { display: grid; gap: 10px; margin-bottom: 12px; }
+      .banner-row {
+        display: grid;
+        grid-template-columns: 88px 1fr auto;
+        gap: 12px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #f9fbfd;
+      }
+      .banner-thumb {
+        width: 88px;
+        height: 52px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #eef2f6;
+      }
+      .banner-url-input {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-size: 0.88rem;
+        background: #fff;
+      }
+      .banner-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      .banner-add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .banner-add-row input {
+        flex: 1;
+        min-width: 240px;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 680px) {
+        .banner-row { grid-template-columns: 1fr; }
+        .banner-thumb { width: 100%; height: 120px; }
+      }
     </style>
   </head>
   <body>
@@ -182,6 +235,30 @@
 
       <div id="app-view" class="hidden" style="display:grid; gap:14px;">
         <div id="status-bar" class="status-bar hidden"></div>
+
+        <!-- Banner Manager Card -->
+        <section class="card" id="banner-manager">
+          <div class="banner-header">
+            <div>
+              <h2 style="margin:0; font-size:1.05rem;">Banner İdarəetməsi (mikoshop.org)</h2>
+              <div class="muted">Şəkil əlavə edin, dəyişdirin, sırasını dəyişin və yadda saxlayın.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="banner-tabs" role="tablist" aria-label="Banner dili">
+                <button type="button" class="btn btn-ghost btn-sm banner-tab active" data-banner-lang="az">AZ</button>
+                <button type="button" class="btn btn-ghost btn-sm banner-tab" data-banner-lang="ru">RU</button>
+              </div>
+              <button type="button" id="save-banners-btn" class="btn btn-primary btn-sm">Bannerləri yadda saxla</button>
+            </div>
+          </div>
+
+          <div id="banner-list" class="banner-list"></div>
+
+          <div class="banner-add-row">
+            <input id="new-banner-url" type="url" placeholder="Yeni banner şəkil URL-i (https://...)" />
+            <button type="button" id="add-banner-btn" class="btn btn-ghost">+ Banner əlavə et</button>
+          </div>
+        </section>
 
         <section class="card">
           <div class="toolbar">
@@ -290,6 +367,10 @@
 
       const ADMIN_EMAIL = "mikoshopofficial@gmail.com";
       const STORE_BASE_URL = "https://mikoshop.org/";
+      const DEFAULT_BANNERS = {
+        az: ["https://i.ibb.co/S7wYQ11y/17983093637149111204088882718.jpg"],
+        ru: ["https://i.ibb.co/pBzNcC3N/17983105468531927844583800522722.jpg"],
+      };
       const DEFAULT_CATEGORIES = [
         "Gellər",
         "Balzamlar",
@@ -326,6 +407,12 @@
 
       let products = [];
       let unsubProducts = null;
+      let unsubBanners = null;
+      let activeBannerLang = "az";
+      let bannerState = {
+        az: [...DEFAULT_BANNERS.az],
+        ru: [...DEFAULT_BANNERS.ru],
+      };
 
       const el = {
         authView: document.getElementById("auth-view"),
@@ -336,6 +423,11 @@
         userEmail: document.getElementById("user-email"),
         addBtn: document.getElementById("add-product-btn"),
         statusBar: document.getElementById("status-bar"),
+        bannerTabs: [...document.querySelectorAll(".banner-tab")],
+        bannerList: document.getElementById("banner-list"),
+        newBannerUrl: document.getElementById("new-banner-url"),
+        addBannerBtn: document.getElementById("add-banner-btn"),
+        saveBannersBtn: document.getElementById("save-banners-btn"),
         search: document.getElementById("search-input"),
         catFilter: document.getElementById("category-filter"),
         countLabel: document.getElementById("count-label"),
@@ -373,6 +465,125 @@
         if (!clean) return "";
         return /^https?:\/\//i.test(clean) ? clean : STORE_BASE_URL + clean.replace(/^\/+/, "");
       }
+
+      /* Banner Manager */
+      function renderBannerManager() {
+        el.bannerTabs.forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.bannerLang === activeBannerLang);
+        });
+
+        const list = bannerState[activeBannerLang] || [];
+        el.bannerList.innerHTML = "";
+
+        if (!list.length) {
+          el.bannerList.innerHTML = `<p class="muted" style="margin:0;">Bu dil üçün əlavə banner yoxdur. Əsas banner (images/banner.jpg) göstəriləcək.</p>`;
+          return;
+        }
+
+        list.forEach((url, idx) => {
+          const row = document.createElement("div");
+          row.className = "banner-row";
+
+          const img = document.createElement("img");
+          img.className = "banner-thumb";
+          img.src = normalizeImage(url);
+          img.alt = `Banner ${idx + 1}`;
+          img.onerror = () => { img.style.opacity = "0.35"; };
+
+          const input = document.createElement("input");
+          input.type = "url";
+          input.className = "banner-url-input";
+          input.value = url;
+          input.placeholder = "https://...";
+          input.addEventListener("input", () => {
+            bannerState[activeBannerLang][idx] = input.value.trim();
+            img.src = normalizeImage(input.value);
+            img.style.opacity = "1";
+          });
+
+          const actions = document.createElement("div");
+          actions.className = "banner-actions";
+
+          const upBtn = document.createElement("button");
+          upBtn.type = "button";
+          upBtn.className = "btn btn-ghost btn-sm";
+          upBtn.textContent = "↑";
+          upBtn.disabled = idx === 0;
+          upBtn.title = "Yuxarı";
+          upBtn.onclick = () => {
+            [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+            renderBannerManager();
+          };
+
+          const downBtn = document.createElement("button");
+          downBtn.type = "button";
+          downBtn.className = "btn btn-ghost btn-sm";
+          downBtn.textContent = "↓";
+          downBtn.disabled = idx === list.length - 1;
+          downBtn.title = "Aşağı";
+          downBtn.onclick = () => {
+            [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
+            renderBannerManager();
+          };
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger btn-sm";
+          delBtn.textContent = "Sil";
+          delBtn.onclick = () => {
+            list.splice(idx, 1);
+            renderBannerManager();
+          };
+
+          actions.append(upBtn, downBtn, delBtn);
+          row.append(img, input, actions);
+          el.bannerList.appendChild(row);
+        });
+      }
+
+      el.bannerTabs.forEach((tab) => {
+        tab.onclick = () => {
+          activeBannerLang = tab.dataset.bannerLang === "ru" ? "ru" : "az";
+          renderBannerManager();
+        };
+      });
+
+      el.addBannerBtn.onclick = () => {
+        const raw = el.newBannerUrl.value.trim();
+        if (!raw) {
+          showStatus("Zəhmət olmasa banner şəkil URL-i daxil edin.", true);
+          el.newBannerUrl.focus();
+          return;
+        }
+        bannerState[activeBannerLang].push(raw);
+        el.newBannerUrl.value = "";
+        renderBannerManager();
+      };
+
+      el.saveBannersBtn.onclick = async () => {
+        const cleanAz = (bannerState.az || []).map((u) => String(u || "").trim()).filter(Boolean);
+        const cleanRu = (bannerState.ru || []).map((u) => String(u || "").trim()).filter(Boolean);
+        bannerState = { az: cleanAz, ru: cleanRu };
+
+        el.saveBannersBtn.disabled = true;
+        try {
+          await setDoc(
+            doc(db, "settings", "banners"),
+            {
+              az: cleanAz,
+              ru: cleanRu,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+          renderBannerManager();
+          showStatus("Bannerlər yadda saxlanıldı (settings/banners).");
+        } catch (err) {
+          showStatus(`Banner xətası: ${err.message}`, true);
+        } finally {
+          el.saveBannersBtn.disabled = false;
+        }
+      };
 
       function getAllCategories() {
         return [...new Set([...DEFAULT_CATEGORIES, ...products.map((p) => p.category).filter(Boolean)])].sort((a, b) =>
@@ -570,6 +781,10 @@
           unsubProducts();
           unsubProducts = null;
         }
+        if (unsubBanners) {
+          unsubBanners();
+          unsubBanners = null;
+        }
         if (!user) {
           el.authView.classList.remove("hidden");
           el.appView.classList.add("hidden");
@@ -586,6 +801,22 @@
         el.appView.classList.remove("hidden");
         [el.addBtn, el.logoutBtn].forEach((b) => b.classList.remove("hidden"));
         el.userEmail.textContent = user.email;
+
+        unsubBanners = onSnapshot(doc(db, "settings", "banners"), (snap) => {
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            bannerState = {
+              az: Array.isArray(data.az) ? [...data.az] : [...DEFAULT_BANNERS.az],
+              ru: Array.isArray(data.ru) ? [...data.ru] : [...DEFAULT_BANNERS.ru],
+            };
+          } else {
+            bannerState = {
+              az: [...DEFAULT_BANNERS.az],
+              ru: [...DEFAULT_BANNERS.ru],
+            };
+          }
+          renderBannerManager();
+        });
 
         unsubProducts = onSnapshot(collection(db, "products"), (snap) => {
           products = snap.docs
