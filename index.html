@@ -377,25 +377,136 @@
         az: [{ url: "https://i.ibb.co/S7wYQ11y/17983093637149111204088882718.jpg", link: "" }],
         ru: [{ url: "https://i.ibb.co/pBzNcC3N/17983105468531927844583800522722.jpg", link: "" }],
       };
-      const DEFAULT_CATEGORIES = [
-        "Gellər",
-        "Balzamlar",
-        "Şampunlar",
-        "Skrablar",
-        "Dodaq",
-        "Kişilər üçün",
-        "Qadınlar üçün",
-        "Ağız Boşluğuna Qulluq",
-        "Dezodorant/Antiperspirantlar",
-        "Təmizlik Vasitələri",
-        "Tərəzilər",
-        "Şirəçəkənlər",
-        "Fenlər",
-        "Saçqırxan Maşınlar",
-        "Dəstlər",
-        "Uşaqlar",
-        "Bijuteriya",
+
+      const CATEGORY_TREE = [
+        {
+          id: "uz-ve-bedene-qulluq",
+          az: "Üzə və bədənə qulluq",
+          children: [
+            { az: "Gellər" },
+            { az: "Balzamlar" },
+            { az: "Şampunlar" },
+            { az: "Skrablar" },
+            { az: "Üz Maskaları" },
+            { az: "Bədən Spreyi" },
+          ],
+        },
+        {
+          id: "makiyaj",
+          az: "Makiyaj",
+          children: [
+            { az: "Dodaq" },
+            { az: "Üz" },
+            { az: "Qaş" },
+            { az: "Dırnaq" },
+            { az: "Göz" },
+            { az: "Dəstlər" },
+          ],
+        },
+        {
+          id: "etirler",
+          az: "Ətirlər",
+          children: [
+            { az: "Kişilər üçün" },
+            { az: "Qadınlar üçün" },
+            { az: "Dəstlər" },
+          ],
+        },
+        {
+          id: "sexsi-gigiyena",
+          az: "Şəxsi Gigiyena",
+          children: [
+            { az: "Ağız Boşluğuna Qulluq" },
+            { az: "Dezodorant/Antiperspirantlar" },
+          ],
+        },
+        {
+          id: "meiset-texnikasi",
+          az: "Məişət Texnikası",
+          groups: [
+            {
+              az: "Kiçik Məişət Texnikası (Ev üçün)",
+              children: [
+                { az: "Tozsoran" },
+                { az: "Ütülər" },
+                { az: "Nəmləndiricilər" },
+                { az: "Tərəzilər" },
+              ],
+            },
+            {
+              az: "Kiçik Məişət Texnikası (Mətbəx üçün)",
+              children: [
+                { az: "Çaydanlar" },
+                { az: "Blenderlər" },
+                { az: "Mikserlər" },
+                { az: "Ətçəkən Maşınlar" },
+                { az: "Şirəçəkənlər" },
+                { az: "Plitələr" },
+                { az: "Airfryer" },
+                { az: "Mikrodalğalı Sobalar" },
+                { az: "Tosterlər" },
+                { az: "Blin cihazları" },
+                { az: "Doğrayıcılar" },
+              ],
+            },
+            {
+              az: "Qabqacaq",
+              children: [
+                { az: "Qazanlar" },
+                { az: "Tavalar" },
+              ],
+            },
+            {
+              az: "Fərdi Baxım Texnikası",
+              children: [
+                { az: "Fenlər" },
+                { az: "Saç Qırxan Maşınlar" },
+              ],
+            },
+          ],
+        },
+        { id: "usaqlar", az: "Uşaqlar", children: [] },
+        { id: "temizlik-vasiteleri", az: "Təmizlik Vasitələri", children: [] },
+        { id: "destler", az: "Dəstlər", children: [] },
+        { id: "bijuteriya", az: "Bijuteriya", children: [] },
       ];
+
+      const CATEGORY_OPTIONS = [];
+      const CATEGORY_KEY_LABELS = new Map();
+      const CATEGORY_MATCH_SETS = new Map();
+
+      for (const node of CATEGORY_TREE) {
+        const hasSub = Boolean(node.children?.length || node.groups?.length);
+        const parentKey = hasSub ? `parent:${node.id}` : node.az;
+        CATEGORY_OPTIONS.push({ value: parentKey, label: node.az, depth: 0 });
+        CATEGORY_KEY_LABELS.set(parentKey, node.az);
+
+        const matched = new Set([node.az.toLowerCase()]);
+        if (node.children) {
+          for (const child of node.children) {
+            const key = `${node.id}/${child.az}`;
+            const label = `${node.az} / ${child.az}`;
+            CATEGORY_OPTIONS.push({ value: key, label, depth: 1 });
+            CATEGORY_KEY_LABELS.set(key, label);
+            matched.add(key.toLowerCase());
+            matched.add(child.az.toLowerCase());
+          }
+        }
+        if (node.groups) {
+          for (const grp of node.groups) {
+            for (const child of grp.children || []) {
+              const key = `${node.id}/${grp.az}/${child.az}`;
+              const label = `${node.az} / ${grp.az} / ${child.az}`;
+              CATEGORY_OPTIONS.push({ value: key, label, depth: 2 });
+              CATEGORY_KEY_LABELS.set(key, label);
+              matched.add(key.toLowerCase());
+              matched.add(child.az.toLowerCase());
+            }
+          }
+        }
+        CATEGORY_MATCH_SETS.set(parentKey, matched);
+      }
+
       const firebaseConfig = {
         apiKey: "AIzaSyCqBQbm2BOUtq7B4leP7t_chX36xI8yIKU",
         authDomain: "miko-shop-c7be8.firebaseapp.com",
@@ -458,6 +569,22 @@
         return Number.isFinite(n) ? n : 0;
       };
 
+      function formatCategoryDisplay(cat) {
+        const clean = String(cat || "").trim();
+        if (!clean) return "—";
+        return CATEGORY_KEY_LABELS.get(clean) || clean;
+      }
+
+      function matchesCategoryFilter(prodCat, filterVal) {
+        if (!filterVal) return true;
+        const pCat = String(prodCat || "").trim().toLowerCase();
+        const fLower = filterVal.toLowerCase();
+        if (CATEGORY_MATCH_SETS.has(filterVal)) {
+          return CATEGORY_MATCH_SETS.get(filterVal).has(pCat);
+        }
+        return pCat === fLower || pCat.endsWith(`/${fLower}`);
+      }
+
       function cloneDefaultBanners() {
         return {
           az: DEFAULT_BANNERS.az.map((b) => ({ ...b })),
@@ -466,9 +593,7 @@
       }
 
       function normalizeBannerItem(item) {
-        if (typeof item === "string") {
-          return { url: item.trim(), link: "" };
-        }
+        if (typeof item === "string") return { url: item.trim(), link: "" };
         if (item && typeof item === "object") {
           return {
             url: String(item.url || item.image || "").trim(),
@@ -635,11 +760,7 @@
         try {
           await setDoc(
             doc(db, "settings", "banners"),
-            {
-              az: cleanAz,
-              ru: cleanRu,
-              updatedAt: serverTimestamp(),
-            },
+            { az: cleanAz, ru: cleanRu, updatedAt: serverTimestamp() },
             { merge: true }
           );
           renderBannerManager();
@@ -651,33 +772,51 @@
         }
       };
 
-      function getAllCategories() {
-        return [...new Set([...DEFAULT_CATEGORIES, ...products.map((p) => p.category).filter(Boolean)])].sort((a, b) =>
-          a.localeCompare(b, "az")
-        );
+      function getExtraCategories() {
+        const known = new Set(CATEGORY_OPTIONS.flatMap((o) => [o.value.toLowerCase(), o.label.toLowerCase()]));
+        return [...new Set(products.map((p) => String(p.category || "").trim()).filter(Boolean))]
+          .filter((c) => !known.has(c.toLowerCase()))
+          .sort((a, b) => a.localeCompare(b, "az"));
+      }
+
+      function buildCategorySelectOptions(selectEl, includeAll = false, includeCustom = false) {
+        selectEl.innerHTML = "";
+        if (includeAll) selectEl.add(new Option("Bütün kateqoriyalar", ""));
+        else selectEl.add(new Option("Kateqoriya seçin", ""));
+
+        for (const opt of CATEGORY_OPTIONS) {
+          const prefix = opt.depth === 1 ? "— " : opt.depth === 2 ? "  · " : "";
+          selectEl.add(new Option(`${prefix}${opt.label}`, opt.value));
+        }
+
+        for (const extra of getExtraCategories()) {
+          selectEl.add(new Option(extra, extra));
+        }
+
+        if (includeCustom) {
+          selectEl.add(new Option("+ Yeni kateqoriya...", "__custom__"));
+        }
       }
 
       function refreshCategories() {
-        const cats = getAllCategories();
         const cur = el.catFilter.value;
-        el.catFilter.innerHTML = `<option value="">Bütün kateqoriyalar</option>`;
-        cats.forEach((c) => el.catFilter.add(new Option(c, c)));
-        el.catFilter.value = cats.includes(cur) ? cur : "";
+        buildCategorySelectOptions(el.catFilter, true, false);
+        const validValues = new Set([...el.catFilter.options].map((o) => o.value));
+        el.catFilter.value = validValues.has(cur) ? cur : "";
       }
 
       function populateFormCategories(selectedCat = "") {
-        const cats = getAllCategories();
-        el.category.innerHTML = `<option value="">Kateqoriya seçin</option>`;
-        cats.forEach((c) => el.category.add(new Option(c, c)));
-        el.category.add(new Option("+ Yeni kateqoriya...", "__custom__"));
+        buildCategorySelectOptions(el.category, false, true);
+        const clean = String(selectedCat || "").trim();
+        const validValues = new Set([...el.category.options].map((o) => o.value));
 
-        if (selectedCat && cats.includes(selectedCat)) {
-          el.category.value = selectedCat;
+        if (clean && validValues.has(clean)) {
+          el.category.value = clean;
           el.categoryCustom.value = "";
           el.categoryCustom.classList.add("hidden");
-        } else if (selectedCat) {
+        } else if (clean) {
           el.category.value = "__custom__";
-          el.categoryCustom.value = selectedCat;
+          el.categoryCustom.value = clean;
           el.categoryCustom.classList.remove("hidden");
         } else {
           el.category.value = "";
@@ -697,9 +836,7 @@
       }
 
       function getSelectedCategoryValue() {
-        if (el.category.value === "__custom__") {
-          return el.categoryCustom.value.trim();
-        }
+        if (el.category.value === "__custom__") return el.categoryCustom.value.trim();
         return el.category.value.trim();
       }
 
@@ -709,9 +846,12 @@
         const cat = el.catFilter.value;
 
         const filtered = products.filter((p) => {
-          if (cat && p.category !== cat) return false;
+          if (!matchesCategoryFilter(p.category, cat)) return false;
           if (!q) return true;
-          const hay = [p._docId, p.id, p.name, p.category].filter(Boolean).join(" ").toLowerCase();
+          const hay = [p._docId, p.id, p.name, p.category, formatCategoryDisplay(p.category)]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
           return hay.includes(q);
         });
 
@@ -733,7 +873,7 @@
               <strong>${p.name || "(Adsız)"}</strong>
               ${isUnavail ? `<span class="badge-unavail">Mövcud deyil</span>` : ""}
             </td>
-            <td>${p.category || "—"}</td>
+            <td>${formatCategoryDisplay(p.category)}</td>
             <td>${p.priceText || fmt(p.price)}</td>
             <td style="white-space:nowrap; display:flex; gap:6px;">
               <button class="btn btn-primary btn-sm edit" type="button">Düzəlt</button>
